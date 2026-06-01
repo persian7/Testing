@@ -1,0 +1,64 @@
+import pandas as pd
+import shutil
+
+y = input("Date: ")
+
+
+def copy_file(source_path, destination_path):
+    try:
+        # Copy the file from source to destination
+        shutil.copy(source_path, destination_path)
+        print(
+            f"File copied successfully from {source_path} to {destination_path}"
+        )
+    except FileNotFoundError:
+        print(f"Error: File not found at {source_path}")
+    except PermissionError:
+        print(
+            f"Error: Permission denied. Make sure you have the necessary permissions."
+        )
+    except Exception as e:
+        print(f"An unexpected error occurred: {e}")
+
+
+def handle_value_error(value):
+    try:
+        return eval(value)
+    except (ValueError, TypeError):
+        return None
+
+
+# Paths remain correctly pointing to modern .xlsx extensions
+source_path = r"//ACCURATEMATE/Projects/Test slips/" + y + ".xlsx"
+destination_path = r"//ACCURATEMATE/Office-Folder/Test slips/" + y + ".xlsx"
+
+copy_file(source_path, destination_path)
+
+# Set the file path to your copied Excel file
+file_path = destination_path
+
+# Load the Excel file into a pandas dataframe
+# FIX: Using 'calamine' engine to read the modern .xlsx while skipping broken XML formatting
+df_dict = pd.read_excel(
+    file_path,
+    sheet_name=None,
+    header=None,
+    index_col=None,
+    usecols="A:AK",
+    nrows=100,
+    engine="calamine",
+)
+
+# Concatenate all sheets into a single dataframe
+merged_df = pd.concat(df_dict.values(), ignore_index=True)
+
+# Write the merged dataframe to a new Excel file
+merged_df.to_excel(r"//ACCURATEMATE/office-folder/EXamole.xlsx", index=False)
+
+# FIX: Using 'calamine' engine here as well to cleanly read sheet keys
+SS = pd.read_excel(file_path, sheet_name=None, engine="calamine")
+S = list(SS.keys())
+for item in S:
+    print(item)
+
+print("number of tests =", len(S))
